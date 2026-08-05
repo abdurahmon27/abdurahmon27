@@ -29,9 +29,8 @@ mailto:bekzotovich12@gmail.com[Email] · https://www.linkedin.com/in/abdurahmon-
 
 [.text-center]
 --
-image:https://github-readme-stats.vercel.app/api/top-langs/?username=abdurahmon27&theme=react&hide_border=true&include_all_commits=true&count_private=true&layout=compact[Top Languages]
+image:https://github-readme-stats.shion.dev/api?username=abdurahmon27&theme=tokyonight&hide_border=true&include_all_commits=true&count_private=true[GitHub Stats] +
+image:https://streak-stats.demolab.com/?user=abdurahmon27&theme=tokyonight&hide_border=true[GitHub Streak] +
+image:https://github-readme-stats.shion.dev/api/top-langs/?username=abdurahmon27&theme=tokyonight&hide_border=true&include_all_commits=true&count_private=true&layout=compact[Top Languages]
 
-
-
-image::https://github-readme-streak-stats.herokuapp.com/?user=abdurahmon27&theme=react&hide_border=true[GitHub Streak]
 --
