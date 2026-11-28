@@ -1,0 +1,11 @@
+[Unit]
+Description=Redraw the GitHub profile card every hour
+
+[Timer]
+# hourly, so the 07:00 / 19:00 Tashkent light/dark switch lands on time
+OnCalendar=*-*-* *:02:00
+Persistent=true
+RandomizedDelaySec=30
+
+[Install]
+WantedBy=timers.target

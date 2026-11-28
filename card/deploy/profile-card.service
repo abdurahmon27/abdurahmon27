@@ -1,0 +1,10 @@
+[Unit]
+Description=Redraw the GitHub profile card
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=deploy
+ExecStart=/home/deploy/profile-card/update.sh
+Nice=10
