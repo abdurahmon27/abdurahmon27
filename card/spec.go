@@ -45,6 +45,7 @@ func gruvbox(dark bool) pal {
 }
 
 // spec: the profile as one engineering sheet. Few words, numbers first.
+// It is static: no animation, so it reads the same the moment it loads.
 func spec(d *Data, dark bool) string {
 	p := gruvbox(dark)
 	const H = 1018
@@ -55,33 +56,18 @@ text{fill:%s;font-family:%s}
 .mut{fill:%s}.dim{fill:%s}
 .lbl{font-size:11px;letter-spacing:.14em;fill:%s}
 .h{font-family:%s}
-@keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes pulse{0%%,100%%{opacity:1}50%%{opacity:.25}}
-@keyframes scan{from{transform:translateY(0)}to{transform:translateY(%dpx)}}
-.in{opacity:0;animation:in .6s ease-out forwards}
-.bar{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow .8s cubic-bezier(.2,.8,.2,1) forwards}
-.bx{transform-box:fill-box;transform-origin:left;transform:scaleX(0);animation:growx .9s cubic-bezier(.2,.8,.2,1) forwards}
-.draw{stroke-dasharray:2000;stroke-dashoffset:2000;animation:draw 2.4s ease-in-out forwards}
-.pulse{animation:pulse 1.6s ease-in-out infinite}
-.scan{animation:scan 7s linear infinite}
-%s
-@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}}
 </style>`,
 		fontFace("SG", "space-grotesk-latin-500-normal.woff2", 500), fontFace("SG", "space-grotesk-latin-700-normal.woff2", 700),
 		fontFace("JB", "jetbrains-mono-latin-400-normal.woff2", 400), fontFace("JB", "jetbrains-mono-latin-700-normal.woff2", 700),
-		p.fg, jb, p.mut, p.dim, p.mut, gro, H+80, stillCSS())
+		p.fg, jb, p.mut, p.dim, p.mut, gro)
 
 	// ── sheet
 	s.f(`<defs>
 <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="%s" stroke-width=".7"/></pattern>
-<linearGradient id="sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s" stop-opacity="0"/><stop offset="1" stop-color="%s" stop-opacity=".06"/></linearGradient>
 <clipPath id="sheet"><rect x="16" y="16" width="%d" height="%d" rx="10"/></clipPath>
-</defs>`, p.grid, p.orange, p.orange, W-32, H-32)
+</defs>`, p.grid, W-32, H-32)
 	s.f(`<rect width="%d" height="%d" rx="20" fill="%s"/>`, W, H, p.bg)
-	s.f(`<g clip-path="url(#sheet)"><rect x="16" y="16" width="%d" height="%d" fill="url(#g)"/><rect class="scan" x="16" y="-80" width="%d" height="80" fill="url(#sc)"/></g>`, W-32, H-32, W-32)
+	s.f(`<g clip-path="url(#sheet)"><rect x="16" y="16" width="%d" height="%d" fill="url(#g)"/></g>`, W-32, H-32)
 	// ── login
 	s.f(`<text x="%d" y="44" class="lbl">%s</text>`, L, d.Login)
 
@@ -89,7 +75,7 @@ text{fill:%s;font-family:%s}
 	as := 128
 	avatar(&s, d, "av", L+8, 84, as, false, "")
 	ix := L + as + 44
-	s.f(`<text x="%d" y="146" class="h in" font-size="50" font-weight="700" letter-spacing="-1">%s</text>`, ix, esc(d.Name))
+	s.f(`<text x="%d" y="146" class="h" font-size="50" font-weight="700" letter-spacing="-1">%s</text>`, ix, esc(d.Name))
 	rl := roles(d.Company)
 	for i := range rl {
 		rl[i] = strings.ReplaceAll(strings.ReplaceAll(rl[i], " at ", " @ "), "@ @", "@ ")
@@ -97,8 +83,8 @@ text{fill:%s;font-family:%s}
 	if len(rl) > 2 { // "… chair @ floss-uz" & "@gofer-uz" → one line
 		rl = []string{rl[0], rl[1] + ", " + strings.TrimPrefix(strings.Join(rl[2:], ", "), "@")}
 	}
-	s.f(`<text x="%d" y="184" font-size="14.5" class="in" style="animation-delay:.1s">%s</text>`, ix+2, esc(strings.Join(rl, "  ·  ")))
-	s.f(`<text x="%d" y="208" font-size="13.5" class="mut in" style="animation-delay:.18s">%s  <tspan class="dim">·</tspan>  <tspan style="fill:%s">%s</tspan></text>`,
+	s.f(`<text x="%d" y="184" font-size="14.5">%s</text>`, ix+2, esc(strings.Join(rl, "  ·  ")))
+	s.f(`<text x="%d" y="208" font-size="13.5" class="mut">%s  <tspan class="dim">·</tspan>  <tspan style="fill:%s">%s</tspan></text>`,
 		ix+2, esc(strings.ReplaceAll(d.Location, " / ", ", ")), p.aqua, esc(d.Website))
 
 	// ── four readouts
@@ -121,7 +107,7 @@ text{fill:%s;font-family:%s}
 	}
 	for i, r := range ro {
 		x := L + i*(rw+12)
-		s.f(`<g class="in" style="animation-delay:%.2fs">`, .15+float64(i)*.07)
+		s.f(`<g>`)
 		s.f(`<rect x="%d" y="%d" width="%d" height="%d" rx="14" fill="%s"/>`, x, ry, rw, rh, p.bg1)
 		s.f(`<text x="%d" y="%d" class="lbl">%s</text>`, x+18, ry+26, r.label)
 		s.f(`<text x="%d" y="%d" class="h" font-size="38" font-weight="700" style="fill:%s">%s<tspan class="mut" font-size="15" font-weight="500"> %s</tspan></text>`, x+17, ry+70, r.color, r.value, r.unit)
@@ -159,8 +145,8 @@ text{fill:%s;font-family:%s}
 		if i == pi {
 			col, op = p.orange, "1"
 		}
-		s.f(`<rect class="bar" style="animation-delay:%dms" x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="2" fill="%s" opacity="%s"><title>%d</title></rect>`,
-			300+i*14, float64(cx0)+float64(i)*bw+1.5, float64(base)-h, bw-3, h, col, op, w)
+		s.f(`<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="2" fill="%s" opacity="%s"><title>%d</title></rect>`,
+			float64(cx0)+float64(i)*bw+1.5, float64(base)-h, bw-3, h, col, op, w)
 	}
 	for c, m := range months {
 		if c >= len(weeks)-2 {
@@ -190,7 +176,7 @@ text{fill:%s;font-family:%s}
 		if wd[k] == wmax {
 			col, op = p.orange, "1"
 		}
-		s.f(`<rect class="bar" style="animation-delay:%dms" x="%d" y="%.1f" width="%d" height="%.1f" rx="4" fill="%s" opacity="%s"><title>%d</title></rect>`, 900+i*60, x+7, float64(by+160)-h, gw-14, h, col, op, wd[k])
+		s.f(`<rect x="%d" y="%.1f" width="%d" height="%.1f" rx="4" fill="%s" opacity="%s"><title>%d</title></rect>`, x+7, float64(by+160)-h, gw-14, h, col, op, wd[k])
 		s.f(`<text x="%d" y="%d" font-size="10.5" class="dim" text-anchor="middle">%s</text>`, x+gw/2, by+180, "SMTWTFS"[k:k+1])
 	}
 
@@ -206,7 +192,7 @@ text{fill:%s;font-family:%s}
 		bar := float64(lw - 220)
 		s.f(`<text x="%d" y="%d" font-size="13">%s</text>`, lx+20, y, esc(l.Name))
 		s.f(`<rect x="%d" y="%d" width="%.0f" height="6" rx="3" fill="%s"/>`, lx+130, y-7, bar, p.bg2)
-		s.f(`<rect class="bx" style="animation-delay:%dms" x="%d" y="%d" width="%.1f" height="6" rx="3" fill="%s"/>`, 1000+i*80, lx+130, y-7, l.Share/langs[0].Share*bar, l.Color)
+		s.f(`<rect x="%d" y="%d" width="%.1f" height="6" rx="3" fill="%s"/>`, lx+130, y-7, l.Share/langs[0].Share*bar, l.Color)
 		s.f(`<text x="%d" y="%d" font-size="12" class="mut" text-anchor="end">%.0f%%</text>`, R-20, y, l.Share*100)
 	}
 
@@ -216,7 +202,7 @@ text{fill:%s;font-family:%s}
 	cw := (R - L - 3*12) / 4
 	for i, pr := range d.Projects[:rows] {
 		x := L + i*(cw+12)
-		s.f(`<g class="in" style="animation-delay:%.2fs"><rect x="%d" y="%d" width="%d" height="64" rx="14" fill="%s"/>`, 1.2+float64(i)*.08, x, ty, cw, p.bg1)
+		s.f(`<g><rect x="%d" y="%d" width="%d" height="64" rx="14" fill="%s"/>`, x, ty, cw, p.bg1)
 		s.f(`<text x="%d" y="%d" font-size="13.5" font-weight="700" style="fill:%s">%s</text>`, x+16, ty+27, p.yellow, esc(trunc(pr.Name, 22)))
 		if pr.Lang != "" {
 			s.f(`<circle cx="%d" cy="%d" r="4" fill="%s"/><text x="%d" y="%d" font-size="11.5" class="mut">%s</text>`, x+20, ty+45, pr.LangColor, x+30, ty+49, esc(pr.Lang))
@@ -238,13 +224,6 @@ text{fill:%s;font-family:%s}
 	s.f(`<text x="%d" y="%d" font-size="11" class="dim" text-anchor="end">updated %s</text>`, R, fy2, strings.ToLower(stamp(d)))
 	s.f(`</svg>`)
 	return s.String()
-}
-
-func stillCSS() string {
-	if still {
-		return "*{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}"
-	}
-	return ""
 }
 
 func panel(s *svg, x, y, w, h int, title, bg, line, accent string) {
@@ -272,10 +251,10 @@ func spark(s *svg, v []int, x, y, w, h int, c string) {
 		ly = float64(y+h) - math.Sqrt(float64(n)/float64(m))*float64(h)
 		pts = append(pts, fmt.Sprintf("%.1f,%.1f", lx, ly))
 	}
-	s.f(`<polyline class="draw" points="%s" fill="none" stroke="%s" stroke-width="1.6" stroke-linejoin="round"/><circle cx="%.1f" cy="%.1f" r="2.5" fill="%s"/>`, strings.Join(pts, " "), c, lx, ly, c)
+	s.f(`<polyline points="%s" fill="none" stroke="%s" stroke-width="1.6" stroke-linejoin="round"/><circle cx="%.1f" cy="%.1f" r="2.5" fill="%s"/>`, strings.Join(pts, " "), c, lx, ly, c)
 }
 
 func gauge(s *svg, f float64, x, y, w int, c, bg string) {
 	f = math.Min(1, math.Max(0, f))
-	s.f(`<rect x="%d" y="%d" width="%d" height="6" rx="3" fill="%s"/><rect class="bx" x="%d" y="%d" width="%.1f" height="6" rx="3" fill="%s"/>`, x, y, w, bg, x, y, f*float64(w), c)
+	s.f(`<rect x="%d" y="%d" width="%d" height="6" rx="3" fill="%s"/><rect x="%d" y="%d" width="%.1f" height="6" rx="3" fill="%s"/>`, x, y, w, bg, x, y, f*float64(w), c)
 }
